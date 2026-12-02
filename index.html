@@ -41,10 +41,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 </style></head><body>
 <header><div class="bar"><div class="brand">Seminar Kampus<small>Prototipe pendaftaran seminar | Tim 5, data contoh</small></div>
 <div class="seg" role="group" aria-label="Pilih peran tampilan"><button id="m-p" class="on">Peserta</button><button id="m-k">Panitia</button></div></div></header>
-<div class="guide"><details><summary>Panduan mencoba alur utama (klik untuk membuka)</summary><ol><li>Mode <b>Peserta</b>: Daftar sekarang, isi formulir, kirim, lalu lihat e-tiket QR.</li><li>Mode <b>Panitia</b>: masuk sebagai Panitia Registrasi, menu Check-in, Scan QR peserta tadi.</li><li>Keluar, masuk sebagai <b>Ketua Panitia</b>, menu Template dan TTD, Setujui.</li><li>Keluar, masuk sebagai <b>Panitia Sertifikat</b>, menu Penerbitan, Setujui penerbitan.</li><li>Kembali ke mode <b>Peserta</b>, Cek status dengan surel Anda, lalu Unduh sertifikat.</li></ol><button class="btn sec" onclick="location.reload()">Reset data contoh</button></details></div>
+<div class="guide"><details open><summary>Panduan mencoba alur utama (klik untuk membuka)</summary><ol><li>Mode <b>Peserta</b>: Daftar sekarang, isi formulir, kirim, lalu lihat e-tiket QR.</li><li>Mode <b>Panitia</b>: masuk sebagai Panitia Registrasi, menu Check-in, Scan QR peserta tadi.</li><li>Ganti peran (kolom di dekat tombol Keluar) ke <b>Ketua Panitia</b>, menu Template dan TTD, Setujui.</li><li>Ganti peran ke <b>Panitia Sertifikat</b>, menu Penerbitan, Setujui penerbitan.</li><li>Kembali ke mode <b>Peserta</b>, Cek status dengan surel dan ID peserta (ID ada di e-tiket), lalu Unduh sertifikat.</li><li>Opsional, coba kasus khusus: daftar dengan surel harmiani@contoh.ac.id (data ganda), kirim formulir kosong, atau daftarkan peserta sampai kuota 6 penuh (masuk daftar tunggu).</li><li>Opsional: pilih <b>Verifikasi sertifikat</b> di beranda dan isi nomor sertifikat (contoh SRT/2026/002).</li></ol><button class="btn sec" onclick="location.reload()">Reset data contoh</button></details></div>
 <main id="app"></main>
 <script>
-var SEM={nama:"Seminar Literasi Digital Mahasiswa",tgl:"Sabtu, 12 Desember 2026, 09.00 WITA",lok:"Aula Gedung Rektorat",kuota:6};
+var SEM={nama:"Seminar Literasi Digital Mahasiswa",tgl:"Sabtu, 12 Desember 2026, 09.00 WITA",lok:"Aula Gedung Rektorat",pem:"Narasumber tamu (data contoh)",kuota:6};
 var DB={ps:[
 {id:"PSR-001",nama:"Harmiani",surel:"harmiani@contoh.ac.id",hp:"081234560001",inst:"H0724526",st:"Terdaftar",sert:null},
 {id:"PSR-002",nama:"Amel Kalimbuang",surel:"amel@contoh.ac.id",hp:"081234560002",inst:"H0724524",st:"Hadir",sert:null},
@@ -61,21 +61,24 @@ for(y=0;y<21;y++)for(x=0;x<21;x++){var f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
 var on=f?(x%6===0||y%6===0||x%6===6||(x%6>1&&x%6<5&&y%6>1&&y%6<5)||x===20||y===20)&&!((x<7&&y<7&&(x===1||x===5||y===1||y===5)&&x>0&&x<6&&y>0&&y<6)):((h=(h*1103515245+12345)>>>0)%100<48);
 if(on)r+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>'}
 return '<svg class="qr" viewBox="0 0 21 21" role="img" aria-label="Kode QR '+id+'" fill="#111" shape-rendering="crispEdges">'+r+'</svg>'}
+function verif(){var r=out&&out.v;
+return '<div class="card"><h2>Verifikasi keaslian sertifikat</h2><label for="vn">Nomor sertifikat</label><input id="vn" placeholder="contoh: SRT/2026/002"><div class="row" style="margin-top:12px"><button class="btn" id="vb">Periksa</button><button class="btn sec" onclick="go(\'home\')">Kembali</button></div>'+(r==="x"?'<div class="msg er">Nomor tidak ditemukan. Sertifikat ini tidak terdaftar.</div>':(r?'<div class="msg ok">Sertifikat asli. Atas nama <b>'+e(r.nama)+'</b>, peserta '+SEM.nama+'.</div>':''))+'</div>'}
+function bindVerif(){var b=$("#vb");if(b)b.onclick=function(){var n=$("#vn").value.trim().toUpperCase(),p=DB.ps.filter(function(x){return x.sert===n})[0];out={v:p||"x"};draw()}}
 function go(v){view=v;out="";draw()}
 function home(){var sisa=SEM.kuota-terisi();
-return '<div class="card"><h1>'+SEM.nama+'</h1><p class="mu">'+SEM.tgl+'<br>'+SEM.lok+'</p>'+
+return '<div class="card"><h1>'+SEM.nama+'</h1><p class="mu">'+SEM.tgl+'<br>'+SEM.lok+'<br>Pembicara: '+SEM.pem+'</p>'+
 '<p>Sisa kuota: <b>'+(sisa>0?sisa+" dari "+SEM.kuota:"penuh, pendaftar baru masuk daftar tunggu")+'</b></p>'+
-'<div class="row"><button class="btn" onclick="go(\'form\')">Daftar sekarang</button><button class="btn sec" onclick="go(\'status\')">Cek status pendaftaran</button></div></div>'+
+'<div class="row"><button class="btn" onclick="go(\'form\')">Daftar sekarang</button><button class="btn sec" onclick="go(\'status\')">Cek status pendaftaran</button><button class="btn sec" onclick="go(\'verif\')">Verifikasi sertifikat</button></div></div>'+
 '<p class="note">Satu tautan pendaftaran untuk semua kanal. Tiket QR dikirim ke surel setelah data lolos pemeriksaan.</p>'}
-function form(){return '<div class="card"><h2>Formulir pendaftaran</h2><form id="f" novalidate>'+
-'<label for="n">Nama lengkap</label><input id="n" autocomplete="name"><div class="err" id="en"></div>'+
-'<label for="s">Surel</label><input id="s" type="email" autocomplete="email"><div class="err" id="es"></div>'+
-'<label for="h">Nomor ponsel</label><input id="h" inputmode="numeric" autocomplete="tel"><div class="err" id="eh"></div>'+
-'<label for="i">Instansi atau NIM</label><input id="i"><div class="err" id="ei"></div>'+
+function form(){return '<div class="card"><h2>Formulir pendaftaran</h2><form id="f" novalidate><p class="mu" style="margin:0">Kolom bertanda * wajib diisi.</p>'+
+'<label for="n">Nama lengkap *</label><input id="n" autocomplete="name" placeholder="Contoh: Siti Aminah"><div class="err" id="en"></div>'+
+'<label for="s">Surel *</label><input id="s" type="email" autocomplete="email" placeholder="nama@contoh.ac.id"><div class="err" id="es"></div>'+
+'<label for="h">Nomor ponsel *</label><input id="h" inputmode="numeric" autocomplete="tel" placeholder="Contoh: 081234567890"><div class="err" id="eh"></div>'+
+'<label for="i">Instansi atau NIM *</label><input id="i" placeholder="Contoh: H0724501 atau nama instansi"><div class="err" id="ei"></div>'+
 '<div id="fm"></div><div class="row" style="margin-top:14px"><button class="btn" type="submit">Kirim pendaftaran</button><button class="btn sec" type="button" onclick="go(\'home\')">Kembali</button></div></form></div>'}
 function submitForm(ev){ev.preventDefault();var v=function(k){return $("#"+k).value.trim()},ok=true;
-var m={n:["en",!v("n")?"Nama wajib diisi.":""],s:["es",!/^\S+@\S+\.\S+$/.test(v("s"))?"Isi surel dengan format nama@domain.":""],
-h:["eh",!/^[0-9]{9,14}$/.test(v("h"))?"Nomor ponsel 9 sampai 14 angka, tanpa spasi.":""],i:["ei",!v("i")?"Instansi atau NIM wajib diisi.":""]};
+var m={n:["en",!v("n")?"Nama wajib diisi. Ketik nama lengkap Anda.":""],s:["es",!/^\S+@\S+\.\S+$/.test(v("s"))?"Isi surel dengan format nama@domain.":""],
+h:["eh",!/^[0-9]{9,14}$/.test(v("h"))?"Nomor ponsel 9 sampai 14 angka, tanpa spasi.":""],i:["ei",!v("i")?"Instansi atau NIM wajib diisi. Contoh: H0724501.":""]};
 for(var k in m){$("#"+m[k][0]).textContent=m[k][1];if(m[k][1])ok=false}
 if(!ok)return;
 if(DB.ps.some(function(p){return p.surel.toLowerCase()===v("s").toLowerCase()})){$("#fm").innerHTML='<div class="msg er">Surel ini sudah terdaftar. Pakai menu Cek status untuk melihat tiket Anda.</div>';return}
@@ -87,33 +90,34 @@ return '<div class="card"><h2>'+(p.st==="Tunggu"?"Anda masuk daftar tunggu":"Pen
 '<div class="row" style="align-items:center">'+(p.st==="Tunggu"?'':qr(p.id))+'<div><b>'+e(p.nama)+'</b><br>ID peserta: '+p.id+'<br>'+badge(p.st)+'</div></div>'+
 '<div class="row" style="margin-top:14px"><button class="btn" onclick="go(\'status\')">Lihat status</button><button class="btn sec" onclick="go(\'home\')">Ke beranda</button></div></div>'}
 function status(){var p=out&&out.id?out:null;
-var h='<div class="card"><h2>Cek status pendaftaran</h2><label for="q">Surel terdaftar</label><div class="row"><input id="q" style="flex:1;min-width:200px" value="'+(p?e(p.surel):(cur?e(cur.surel):""))+'"><button class="btn" id="cq">Cek status</button></div><div id="qe" class="err"></div></div>';
+var h='<div class="card"><h2>Cek status pendaftaran</h2><label for="q">Surel terdaftar</label><input id="q" value="'+(p?e(p.surel):(cur?e(cur.surel):""))+'"><label for="qi">ID peserta</label><input id="qi" placeholder="contoh: PSR-001" value="'+(p?p.id:(cur?cur.id:""))+'"><div class="mu" style="font-size:12.5px;margin-top:4px">Gunakan surel yang sama saat mendaftar. ID peserta ada di e-tiket.</div><div style="margin-top:12px"><button class="btn" id="cq">Cek status</button></div><div id="qe" class="err"></div></div>';
 if(p){var s=p.st==="Hadir"||p.sert,c=!!p.sert;
-h+='<div class="card"><b>'+e(p.nama)+'</b> '+badge(p.st)+'<div class="steps"><div class="on">Terdaftar</div><div class="'+(s?"on":"")+'">Hadir</div><div class="'+(c?"on":"")+'">Sertifikat tersedia</div></div>'+
+h+='<div class="card"><b>'+e(p.nama)+'</b> '+badge(p.st)+'<div class="mu" style="margin-top:6px">'+(p.st==="Hadir"?"Kehadiran Anda sudah tercatat.":p.st==="Tunggu"?"Anda berada di daftar tunggu.":"Pendaftaran Anda sudah tercatat.")+'</div><div class="steps"><div class="on">Terdaftar</div><div class="'+(s?"on":"")+'">Hadir</div><div class="'+(c?"on":"")+'">Sertifikat tersedia</div></div>'+
 (p.st==="Tunggu"?'<div class="msg wn">Anda masih di daftar tunggu.</div>':(c?'<button class="btn" id="dl">Unduh sertifikat</button>':'<p class="mu">Sertifikat terbit setelah panitia menyetujui, khusus peserta yang hadir.</p>'))+
 (p.st!=="Tunggu"?'<div style="margin-top:12px">'+qr(p.id)+'<div class="mu">Tunjukkan QR ini di meja registrasi.</div></div>':'')+'</div>'}
-if(out==="none")h+='<div class="msg er">Surel tidak ditemukan. Periksa penulisan atau daftar dulu.</div>';
+if(out==="none")h+='<div class="msg er">Surel atau ID peserta tidak cocok. Periksa penulisan atau daftar dulu.</div>';
 if(out&&out.cert)h+='<div class="cert"><div class="mu">Sertifikat Kehadiran</div><h2>'+e(out.nama)+'</h2><div>telah mengikuti '+SEM.nama+'</div><div class="mu">Nomor: SRT/2026/'+out.id.slice(4)+'</div><div style="margin-top:10px">Ketua Panitia (tanda tangan digital)</div></div>';
 return h}
-function bindStatus(){var b=$("#cq");if(b)b.onclick=function(){var q=$("#q").value.trim().toLowerCase();if(!q){$("#qe").textContent="Isi surel terlebih dahulu.";return}
-var p=DB.ps.filter(function(x){return x.surel.toLowerCase()===q})[0];out=p||"none";draw()};
+function bindStatus(){var b=$("#cq");if(b)b.onclick=function(){var q=$("#q").value.trim().toLowerCase(),i=$("#qi").value.trim().toUpperCase();if(!q||!i){$("#qe").textContent="Isi surel dan ID peserta terlebih dahulu.";return}
+var p=DB.ps.filter(function(x){return x.surel.toLowerCase()===q&&x.id===i})[0];out=p||"none";draw()};
 var d=$("#dl");if(d)d.onclick=function(){out.cert=true;draw()}}
 function panitia(){if(!role)return '<div class="card"><h2>Masuk sebagai panitia</h2><p class="mu">Demo: pilih peran. Menu yang tampil mengikuti hak akses tiap peran.</p><label for="r">Peran</label><select id="r"><option>Panitia Pendaftaran</option><option>Panitia Registrasi</option><option>Panitia Sertifikat</option><option>Ketua Panitia</option></select><div style="margin-top:14px"><button class="btn" id="lg">Masuk</button></div></div>';
 var T=[["rekap","Rekap"]];if(role==="Panitia Pendaftaran")T.push(["koreksi","Koreksi data"]);if(role==="Panitia Registrasi")T.push(["cek","Check-in"]);if(role==="Ketua Panitia")T.push(["tmp","Template dan TTD"]);if(role==="Panitia Sertifikat")T.push(["ser","Penerbitan sertifikat"]);
-var h='<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><b>'+role+'</b><button class="btn sec" id="lo">Keluar</button></div><div class="tabs">'+T.map(function(t){return '<button class="'+(tab===t[0]?"on":"")+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>';
+var h='<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><div class="row" style="align-items:center"><span class="mu">Peran Anda:</span><b>'+role+'</b><select id="gr" aria-label="Ganti peran" style="width:auto">'+["Panitia Pendaftaran","Panitia Registrasi","Panitia Sertifikat","Ketua Panitia"].map(function(r){return '<option'+(r===role?' selected':'')+'>'+r+'</option>'}).join("")+'</select></div><button class="btn sec" id="lo">Keluar</button></div><div class="tabs">'+T.map(function(t){return '<button class="'+(tab===t[0]?"on":"")+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>';
 return h+({rekap:rekap,cek:cek,tmp:tmp,ser:ser,koreksi:koreksi}[tab]||rekap)()}
 function rekap(){var hd=DB.ps.filter(function(p){return p.st==="Hadir"}).length,tg=DB.ps.filter(function(p){return p.st==="Tunggu"}).length,sr=DB.ps.filter(function(p){return p.sert}).length;
 return '<div class="stats"><div class="stat"><b>'+terisi()+'/'+SEM.kuota+'</b>Pendaftar</div><div class="stat"><b>'+hd+'</b>Hadir</div><div class="stat"><b>'+tg+'</b>Daftar tunggu</div><div class="stat"><b>'+sr+'</b>Sertifikat terbit</div></div>'+
 '<div class="card wrap"><table><tr><th>ID</th><th>Nama</th><th>Status</th><th>Sertifikat</th></tr>'+DB.ps.map(function(p){return '<tr><td>'+p.id+'</td><td>'+e(p.nama)+'</td><td>'+badge(p.st)+'</td><td>'+(p.sert||"-")+'</td></tr>'}).join("")+'</table></div>'+(role&&role!=="Panitia Registrasi"?'<button class="btn sec" id="ex">Ekspor laporan (CSV)</button>':'')}
 function koreksi(){return '<div class="card"><h2>Koreksi data peserta</h2><p class="mu">Perbaiki salah nama. Setiap perubahan dicatat.</p><label for="kp">Peserta</label><select id="kp">'+DB.ps.map(function(p){return '<option value="'+p.id+'">'+p.id+' - '+e(p.nama)+'</option>'}).join("")+'</select><label for="kn">Nama yang benar</label><input id="kn"><div style="margin-top:12px"><button class="btn" id="ks">Simpan koreksi</button></div>'+(out&&out.m?'<div class="msg '+(out.k||"ok")+'">'+out.m+'</div>':'')+'</div>'+(LOG.length?'<div class="card wrap"><h2>Catatan perubahan</h2><table><tr><th>Waktu</th><th>Peserta</th><th>Perubahan</th></tr>'+LOG.map(function(l){return '<tr><td>'+l[0]+'</td><td>'+l[1]+'</td><td>'+e(l[2])+'</td></tr>'}).join("")+'</table></div>':'')}
-function cek(){return '<div class="card"><h2>Check-in peserta</h2><p class="mu">Demo: pilih peserta untuk mensimulasikan hasil scan QR.</p><label for="c">Peserta (hasil scan)</label><select id="c">'+DB.ps.filter(function(p){return p.st!=="Tunggu"}).map(function(p){return '<option value="'+p.id+'">'+p.id+' - '+e(p.nama)+'</option>'}).join("")+'</select><div style="margin-top:12px"><button class="btn" id="sc">Scan QR</button></div>'+(out&&out.m?'<div class="msg '+out.k+'">'+out.m+'</div>':'')+
+function cek(){return '<div class="card"><h2>Check-in peserta</h2><p class="mu">Petunjuk: pilih peserta dari daftar, lalu tekan Scan QR untuk mencatat kehadirannya. Di prototipe, pilihan ini menggantikan kamera pemindai.</p><label for="c">Peserta (hasil scan)</label><select id="c">'+DB.ps.filter(function(p){return p.st!=="Tunggu"}).map(function(p){return '<option value="'+p.id+'">'+p.id+' - '+e(p.nama)+'</option>'}).join("")+'</select><div style="margin-top:12px"><button class="btn" id="sc">Scan QR</button></div>'+(out&&out.m?'<div class="msg '+out.k+'">'+out.m+'</div>':'')+
 '</div><div class="card"><h2>Daftar di tempat</h2><label for="dn">Nama</label><input id="dn"><label for="ds">Surel</label><input id="ds" type="email"><div style="margin-top:12px"><button class="btn sec" id="dt">Daftarkan dan check-in</button></div>'+(out&&out.m2?'<div class="msg '+out.k2+'">'+out.m2+'</div>':'')+'</div>'}
-function tmp(){return '<div class="card"><h2>Template dan tanda tangan digital</h2><p>Status: <b>'+(DB.tmpl?"Disetujui":"Belum disetujui")+'</b></p><p class="mu">Sertifikat hanya bisa terbit setelah template disetujui Ketua.</p><button class="btn" id="tm" '+(DB.tmpl?"disabled":"")+'>Setujui template dan TTD</button></div>'}
+function tmp(){return '<div class="card"><h2>Template dan tanda tangan digital</h2><p>Status: <b>'+(DB.tmpl?"Disetujui":"Belum disetujui")+'</b></p><p class="mu">Sertifikat hanya bisa terbit setelah template disetujui Ketua.</p><button class="btn" id="tm" '+(DB.tmpl?"disabled":"")+'>Setujui template dan TTD</button>'+(DB.tmpl?'<div class="msg ok">Template disetujui. Langkah berikutnya: ganti peran ke Panitia Sertifikat, lalu buka menu Penerbitan sertifikat.</div>':'')+'</div>'}
 function ser(){var hd=DB.ps.filter(function(p){return p.st==="Hadir"});
 return '<div class="card"><h2>Penerbitan sertifikat</h2><p>Peserta hadir: <b>'+hd.length+'</b> orang. Template: <b>'+(DB.tmpl?"siap":"belum disetujui Ketua")+'</b></p>'+
 (DB.tmpl?'':'<div class="msg wn">Minta Ketua Panitia menyetujui template lebih dulu.</div>')+
-'<button class="btn" id="is" '+(!DB.tmpl||DB.issued||!hd.length?"disabled":"")+'>Setujui penerbitan</button>'+(out&&out.m?'<div class="msg ok">'+out.m+'</div>':'')+'</div>'}
+'<button class="btn" id="is" '+(!DB.tmpl||DB.issued||!hd.length?"disabled":"")+'>Setujui penerbitan</button>'+(out&&out.m?'<div class="msg ok">'+out.m+'</div>':'')+(DB.issued?'<div class="msg">Langkah berikutnya: pilih mode Peserta, Cek status dengan surel dan ID peserta, lalu Unduh sertifikat.</div>':'')+'</div>'}
 function bindPanitia(){var lg=$("#lg");if(lg)lg.onclick=function(){role=$("#r").value;tab="rekap";out="";draw()};
+var gr=$("#gr");if(gr)gr.onchange=function(){role=gr.value;tab="rekap";out="";draw()};
 var lo=$("#lo");if(lo)lo.onclick=function(){role=null;out="";draw()};
 document.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){tab=b.dataset.t;out="";draw()}});
 var sc=$("#sc");if(sc)sc.onclick=function(){var p=DB.ps.filter(function(x){return x.id===$("#c").value})[0];
@@ -128,8 +132,8 @@ var ex=$("#ex");if(ex)ex.onclick=function(){var c="ID,Nama,Surel,Status,Sertifik
 var tm=$("#tm");if(tm)tm.onclick=function(){DB.tmpl=true;draw()};
 var is=$("#is");if(is)is.onclick=function(){var n=0;DB.ps.forEach(function(p){if(p.st==="Hadir"){p.sert="SRT/2026/"+p.id.slice(4);n++}});DB.issued=true;out={m:n+" sertifikat terbit dan dikirim lewat surel."};draw()}}
 function draw(){$("#m-p").className=mode==="p"?"on":"";$("#m-k").className=mode==="k"?"on":"";
-var a=$("#app");a.innerHTML=mode==="k"?panitia():({home:home,form:form,tiket:tiket,status:status}[view])();
-if(mode==="p"){var f=$("#f");if(f)f.onsubmit=submitForm;bindStatus()}else bindPanitia();window.scrollTo(0,0)}
+var a=$("#app");a.innerHTML=mode==="k"?panitia():({home:home,form:form,tiket:tiket,status:status,verif:verif}[view])();
+if(mode==="p"){var f=$("#f");if(f)f.onsubmit=submitForm;bindStatus();bindVerif()}else bindPanitia();window.scrollTo(0,0)}
 $("#m-p").onclick=function(){mode="p";out="";draw()};$("#m-k").onclick=function(){mode="k";out="";draw()};
 draw();
 </script></body></html>
